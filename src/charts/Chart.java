@@ -110,7 +110,7 @@ public class Chart
 		if (data.isEmpty()) { return ;}
 		
 		Point titlePos = new Point (pos.x - 5, pos.y - size) ;
-		DP.drawText(titlePos, Align.centerRight, 0, String.valueOf(Util.Round(maxYEver, 2)), textFont, Color.white);
+		DP.drawText(titlePos, Align.centerRight, 0, String.valueOf(Util.round(maxYEver, 2)), textFont, Color.white);
 		
 		for (int i = 0 ; i <= data.size() - 1 ; i += 1)
 		{

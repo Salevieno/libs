@@ -36,14 +36,11 @@ import graphics.Align;
 
 public abstract class Util
 {
-
-	public static Point GetMousePos(JPanel panel)
+	public static Point getMousePos(JPanel panel)
  	{
  		Point panelLocation = new Point(panel.getLocationOnScreen().x, panel.getLocationOnScreen().y) ;
 		return new Point(MouseInfo.getPointerInfo().getLocation().x - panelLocation.x, MouseInfo.getPointerInfo().getLocation().y - panelLocation.y) ;
- 	} 	
-	
-	// reading file methods
+ 	}
 	
 	public static int randomInt(int min, int max) { return ThreadLocalRandom.current().nextInt(min, max + 1) ;}
 	
@@ -51,21 +48,21 @@ public abstract class Util
 	
 	public static int randomFromChanceList(List<Double> chances)
 	{		
-		int number = randomInt(0,  100) ;
+		int number = randomInt(0, 100) ;
 		
 		int cum = 0 ;
 		for (int i = 0 ; i <= chances.size() - 1 ; i += 1)
 		{
-			if (cum <= number & number <= cum + 100 * chances.get(i)) { return i ;}
+			if (cum <= number && number <= cum + 100 * chances.get(i)) { return i ;}
 			cum += 100 * chances.get(i) ;
 		}
 		
 		return chances.size() - 1 ;
 	}
 	
-	public static boolean isNumeric(String str) { return str.matches("-?\\d+(\\.\\d+)?") ;}  // match a number with optional '-' and decimal.
+	public static boolean isNumeric(String str) { try { Double.parseDouble(str); return true; } catch (Exception e) { return false; } }
 	
-	public static Map<String, String[]> ReadTextFile(String fileName)
+	public static Map<String, String[]> readTextFile(String fileName)
 	{
 		Map<String, String[]> fileContent = new HashMap<String, String[]>() ;
 		
@@ -103,7 +100,7 @@ public abstract class Util
 		return fileContent ;
 	}
 	
-	public static List<String[]> ReadcsvFile(String FileName)
+	public static List<String[]> readcsvFile(String FileName)
 	{
 		BufferedReader br = null ;
         String line = "" ;
@@ -148,27 +145,17 @@ public abstract class Util
 
       try
       {
-          Object object = parser.parse(new FileReader(filePath, StandardCharsets.UTF_8));
-          
-          //convert Object to JSONObject
-          JSONObject jsonObject = (JSONObject)object;
-          
-          //Reading the String
-          //String name = (String) jsonObject.get("Name");
-          //Long level = (Long) jsonObject.get("Level");
-          
-          //Reading the array
-         // JSONArray countries = (JSONArray)jsonObject.get("Countries");
-          
-          return jsonObject ;
+		Object object = parser.parse(new FileReader(filePath, StandardCharsets.UTF_8));
+		JSONObject jsonObject = (JSONObject)object;          
+		return jsonObject ;
       }
       catch (FileNotFoundException fe)
       {
-          System.out.println("arquivo do save não encontrado") ;
+		System.out.println("arquivo do save não encontrado") ;
       }
       catch (Exception e)
       {
-          System.out.println("erro ao tentar carregar o save: " + e.getMessage()) ;
+		System.out.println("erro ao tentar carregar o save: " + e.getMessage()) ;
       }
       
       return null ;
@@ -179,53 +166,47 @@ public abstract class Util
 		JSONParser parser = new JSONParser();
 		  try
 		  {
-		      Object object = parser.parse(new FileReader(filePath, StandardCharsets.UTF_8)) ;            
-		      JSONArray jsonObject = (JSONArray)object;
-		      
-		      return jsonObject ;
+			Object object = parser.parse(new FileReader(filePath, StandardCharsets.UTF_8)) ;            
+			JSONArray jsonObject = (JSONArray)object;
+			return jsonObject ;
 		  }
 		  catch(FileNotFoundException fe)
 		  {
-		      fe.printStackTrace();
+			fe.printStackTrace();
 		  }
 		  catch(Exception e)
 		  {
-		      e.printStackTrace();
+			e.printStackTrace();
 		  }
 		  
 		  return null ;
 	}
 	
 	public static void writeJson(JSONArray content, String fileName)
-	{
-			
+	{			
       try (FileWriter file = new FileWriter(fileName + ".json"))
       {
-          file.write(content.toJSONString()); 
-          file.flush(); 
+		file.write(content.toJSONString()); 
+		file.flush(); 
       }
       catch (IOException e)
       {
-          System.out.println("erro ao salvar o json");
-      }
-	      
+		System.out.println("erro ao salvar o json");
+      }	      
 	}
 	
 	public static void writeJson(JSONObject content, String fileName)
-	{
-			
+	{			
       try (FileWriter file = new FileWriter(fileName + ".json"))
       {
-          file.write(content.toJSONString()); 
-          file.flush(); 
+		file.write(content.toJSONString()); 
+		file.flush(); 
       }
       catch (IOException e)
       {
-          System.out.println("erro ao salvar o json");
-      }
-	      
-	}
-	
+		System.out.println("erro ao salvar o json");
+      }	      
+	}	
 	
 	public static void saveImage(BufferedImage img, String path) throws FileNotFoundException, IOException
     {
@@ -269,44 +250,35 @@ public abstract class Util
 
 	public static Dimension getSize(Image image)
 	{
-		if (image == null) { return new Dimension() ;}
+		if (image == null) { System.out.println("Warn: getSize called with null image") ; return new Dimension() ;}
 		
 		return new Dimension(image.getWidth(null), image.getHeight(null));
 	}
 	
-	public static Color GetPixelColor(BufferedImage Bufferedimage, Point Pos)
+	public static Color getPixelColor(BufferedImage Bufferedimage, Point point)
 	{
-		int pixel = Bufferedimage.getRGB(Pos.x, Pos.y) ; 
+		int pixel = Bufferedimage.getRGB(point.x, point.y) ; 
 		int red = (pixel & 0x00ff0000) >> 16 ;
 		int green = (pixel & 0x0000ff00) >> 8 ;
 		int blue = pixel & 0x000000ff ;
 		return new Color(red, green, blue) ;
 	}
 	
-	public static Color GetPixelColor(Image image, Point point)
-	{
-		int pixel = toBufferedImage(image).getRGB(point.x, point.y) ; 
-		int red = (pixel & 0x00ff0000) >> 16 ;
-		int green = (pixel & 0x0000ff00) >> 8 ;
-		int blue = pixel & 0x000000ff ;
-		return new Color(red, green, blue) ;
-	}
+	public static Color getPixelColor(Image image, Point point) { return getPixelColor(toBufferedImage(image), point) ;}
 	
 	public static boolean isTransparent(Image image, Point point)
 	{
 		int pixel = toBufferedImage(image).getRGB(point.x, point.y);
 		return pixel >> 24 == 0x00 ;
 	}
-	
 
-	public static double RandomMult(double amplitude)
+	public static double randomMult(double amplitude)
 	{
 		return (double)(Math.max(0, 1 - amplitude + 2 * amplitude * Math.random())) ;
 	}
 
 	public static Point calcGrid(int numberItems, int maxNumberRows)
 	{
-
 		int nCols = Math.max((int) (Math.ceil(numberItems / (double)maxNumberRows)), 1) ;
 		int nRows = numberItems / nCols + 1 ;
 		
@@ -315,81 +287,32 @@ public abstract class Util
 	
 	public static Point offsetForAlignment(Align alignment, Dimension size)
 	{
-		if (size == null) { System.out.println("Offset from pos with null size!") ; return new Point() ;}
+		if (size == null) { System.out.println("Warn: offsetForAlignment called with null size!") ; return new Point() ;}
 		
-		Point offset = new Point(0, 0) ;
-		switch (alignment)
+		return switch (alignment)
 		{
-			case topLeft:
-			{
-				offset = new Point(0, 0) ;
-				
-				break ;
-			}
-			case centerLeft:
-			{
-				offset = new Point(0, -size.height / 2) ;
-				
-				break ;
-			}
-			case bottomLeft:
-			{
-				offset = new Point(0, -size.height) ;
-				
-				break ;
-			}
-			case topCenter:
-			{
-				offset = new Point(-size.width / 2, 0) ;
-				
-				break ;
-			}
-			case center:
-			{
-				offset = new Point(-size.width / 2, -size.height / 2) ;
-				
-				break ;
-			}
-			case bottomCenter:
-			{
-				offset = new Point(-size.width / 2, -size.height) ;
-				
-				break ;
-			}
-			case topRight:
-			{
-				offset = new Point(-size.width, 0) ;
-				
-				break ;
-			}
-			case centerRight:
-			{
-				offset = new Point(-size.width,  -size.height / 2) ;
-				
-				break ;
-			}
-			case bottomRight:
-			{
-				offset = new Point(-size.width,  -size.height) ;
-				
-				break ;
-			}
-		
-		}
-			
-		return offset ;
+			case topLeft -> new Point(0, 0) ;
+			case topCenter -> new Point(-size.width / 2, 0) ;
+			case topRight -> new Point(-size.width, 0) ;
+			case centerLeft -> new Point(0, -size.height / 2) ;
+			case center -> new Point(-size.width / 2, -size.height / 2) ;
+			case centerRight -> new Point(-size.width, -size.height / 2) ;
+			case bottomLeft -> new Point(0, -size.height) ;
+			case bottomCenter -> new Point(-size.width / 2, -size.height) ;
+			case bottomRight -> new Point(-size.width, -size.height) ;
+		};
 	}
 
 	public static Point getTopLeft(Point pos, Align alignment, Dimension size)
 	{
-		if (size == null) { System.out.println("getPosAt with null size!") ; return new Point() ;}
+		if (size == null) { System.out.println("Warn: getPosAt with null size!") ; return new Point() ;}
 		
 		Point offset =offsetForAlignment(alignment, size) ;
 
-		return Translate(pos, offset.x, offset.y) ;
+		return translate(pos, offset.x, offset.y) ;
 	}
 	
-	public static int[] ArrayWithValuesGreaterThan(int[] OriginalArray, int MinValue)
+	public static int[] arrayWithValuesGreaterThan(int[] OriginalArray, int MinValue)
 	{
 		int NewArrayLength = 0 ;
 		for (int i = 0 ; i <= OriginalArray.length - 1 ; ++i)
@@ -412,16 +335,15 @@ public abstract class Util
 		return NewArray ;
 	}
 
-	public static Point Translate(Point originalPoint, int dx, int dy)
+	public static Point translate(Point originalPoint, int dx, int dy)
 	{
 		Point newPoint = new Point(originalPoint);
 		return new Point(newPoint.x + dx, newPoint.y + dy) ;
 	}	
-	public static Point Translate(Point pos, Point delta){ return Translate(new Point(pos), delta.x, delta.y) ;}
-	public static Point Translate(Point pos, Dimension delta){ return Translate(new Point(pos), delta.width, delta.height) ;}
-	
+	public static Point translate(Point pos, Point delta){ return translate(new Point(pos), delta.x, delta.y) ;}
+	public static Point translate(Point pos, Dimension delta){ return translate(new Point(pos), delta.width, delta.height) ;}
 		
-	public static List<String> FitText(String inputstring, int NumberOfChars)
+	public static List<String> fitText(String inputstring, int NumberOfChars)
 	{
 		List<String> newstring = new ArrayList<String>() ;
 		int CharsExeeding = 0 ;		
@@ -468,12 +390,12 @@ public abstract class Util
 		return newstring2 ;
 	}
 	
-	public static double Round(double num, int decimals)
+	public static double round(double num, int decimals)
 	{
 		return BigDecimal.valueOf(num).setScale(decimals, RoundingMode.HALF_EVEN).doubleValue() ;
 	}
 
-	public static boolean ArrayContains(String[] Array, String value)
+	public static boolean arrayContains(String[] Array, String value)
 	{
 		if (Array != null)
 		{
@@ -488,7 +410,7 @@ public abstract class Util
 		return false ;
 	}
 
-	public static boolean ArrayContains(int[] Array, int value)
+	public static boolean arrayContains(int[] Array, int value)
 	{
 		if (Array != null)
 		{
@@ -503,7 +425,7 @@ public abstract class Util
 		return false ;
 	}
 	
-	public static Point RandomPos(Point minCoord, Dimension range, Dimension step)
+	public static Point randomPos(Point minCoord, Dimension range, Dimension step)
 	{
 		return new Point((int)((range.width*Math.random() + minCoord.x)/step.width)*step.width, (int)((range.height*Math.random() + minCoord.y)/step.height)*step.height) ;
 	}
@@ -528,51 +450,24 @@ public abstract class Util
         return angle ;
     }
 	
-	public static double getAngle(double[] speed)
+	public static double getVectorAngle(double[] vector)
 	{
-		if (speed[0] == 0)
+		if (vector[0] == 0)
 		{
-			if (0 < speed[1])
-			{
-				return (double) (Math.PI / 2) ;
-			}
-			else
-			{
-				return (double) (-Math.PI / 2) ;
-			}
+			return 0 < vector[1] ? Math.PI / 2.0 : -Math.PI / 2.0 ;
 		}
-		else
+		if (0 < vector[0])
 		{
-			if (0 < speed[0])
-			{
-				if (0 < speed[1])	// 1st quadrant
-				{
-					return (double) Math.atan(speed[1] / speed[0]) ;
-				}
-				else				// 4th quadrant
-				{
-					return (double) (2 * Math.PI - Math.atan(speed[1] / speed[0])) ;
-				}
-			}
-			else
-			{
-				if (0 < speed[1])	// 2st quadrant
-				{
-					return (double) (Math.PI - Math.atan(speed[1] / speed[0])) ;
-				}
-				else				// 3rd quadrant
-				{
-					return (double) (Math.PI + Math.atan(speed[1] / speed[0])) ;
-				}
-			}
+			return 0 < vector[1] ? Math.atan(vector[1] / vector[0]) : 2 * Math.PI - Math.atan(vector[1] / vector[0]) ;
 		}
+		return 0 < vector[1] ? Math.PI - Math.atan(vector[1] / vector[0]) : Math.PI + Math.atan(vector[1] / vector[0]) ;
 	}
 		
 	public static Point getPosAt(Point pos, Align alignment, Align newAlignment, Dimension size)
 	{
 		Point topLeft = getTopLeft(pos, alignment, size) ;
 		Point offset = offsetForAlignment(newAlignment, size) ;
-		return Translate(topLeft, offset.x, -offset.y) ;
+		return translate(topLeft, offset.x, -offset.y) ;
 	}
 	
 	public static double calcOffset(int n, double width, double size, double spacing)
@@ -587,315 +482,41 @@ public abstract class Util
 	
 	public static Point calcGridPos(Point topLeft, int cellID, int numberRows, Point spacing)
 	{
-		return Translate(topLeft, spacing.x * (cellID / numberRows), spacing.y * (cellID % numberRows)) ;
+		return translate(topLeft, spacing.x * (cellID / numberRows), spacing.y * (cellID % numberRows)) ;
 	}
 	
 	/** @return center to center spacing */
 	public static double spacing(double width, int n, double size, double offset)
-	{
-		
+	{		
 		if (n <= 0) { return -1 ;}
 		if (n == 1)
 		{
 			return width - 2 * offset ;
 		}
 
-		return clearSpacing(width, n, size, offset) + size ;
-		
+		return clearSpacing(width, n, size, offset) + size ;		
 	}
 	
 	/** @return clear spacing */
 	public static double clearSpacing(double width, int n, double size, double offset)
-	{
-		
+	{		
 		if (n <= 0) { return -1 ;}
 		if (n == 1)
 		{
 			return width - 2 * offset ;
 		}
 
-		return (width - 2 * offset - n * size) / (n - 1) ;
-		
+		return (width - 2 * offset - n * size) / (n - 1) ;		
 	}
 	
 	public static boolean isInside(Point objPos, Point topLeft, Dimension size)
 	{
-		return (topLeft.x <= objPos.x & objPos.x <= topLeft.x + size.width &
-				objPos.y <= topLeft.y + size.height & topLeft.y <= objPos.y);
+		return (topLeft.x <= objPos.x && objPos.x <= topLeft.x + size.width &&
+				objPos.y <= topLeft.y + size.height && topLeft.y <= objPos.y);
 	}
 	
 	public static boolean isWithinRadius(Point objPos, Point targetPos, double radius)
 	{
 		return dist(objPos, targetPos) <= radius ;
 	}
-
-	
-	/*
-	
-	// color methods
-	
-	public void DrawColorPalette(Point Pos, Color[] Pallete, DrawPrimitives DP)
-	{
-		Size size = new Size(20, 20) ;
-		DP.DrawRoundRect(Pos, "TopLeft", new Size(6 * size.x + 10, (Pallete.length / 6 + 1) * size.y + 10), 1, Color.white, Color.white, true) ;
-		for (int i = 0 ; i <= Pallete.length - 1 ; i += 1)
-		{
-			Point ColorPos = new Point((int) (Pos.x + 5 + size.x / 2 + (i % 6) * size.x), (int) (Pos.y + 5 + size.y / 2 + i / 6 * size.y)) ;
-			DP.DrawRoundRect(ColorPos, "Center", size, 1, Pallete[i], Pallete[i], false) ;
-		}
-	}
-	
-	public void DrawColorScheme(DrawPrimitives DP)
-	{
-		Point Pos = new Point(130, 30) ;
-		for (int j = 0 ; j <= 4 - 1 ; j += 1)
-		{
-			for (int i = 0 ; i <= 12 - 1 ; i += 1)
-			{
-				Color[] palette = ColorPalette(2) ;
-				if (j == 0)
-				{
-					palette = AddHue(palette, i * 30 / 360.0, 0, 0) ;
-				}
-				if (j == 1)
-				{
-					palette = AddHue(palette, i * 30 / 360.0, 1, 0) ;
-				}
-				if (j == 2)
-				{
-					palette = AddHue(palette, i * 30 / 360.0, 0, 1) ;
-				}
-				if (j == 3)
-				{
-					palette = toGrayScale(palette) ;
-				}
-				DrawColorPalette(new Point(Pos.x + 100 * i, Pos.y + 160 * j), palette, DP) ;
-			}
-		}
-	}
-	
-	public static void TestFont(int fontid, DrawFunctions DF)
-	{
-		GraphicsEnvironment ge;  
-	    ge = GraphicsEnvironment.getLocalGraphicsEnvironment();  
-		Font[] AllFonts = ge.getAllFonts();	// 286, 562, 683, 685, 689, 720
-		DF.getDrawPrimitives().DrawText(new Point(200, 100), "TopLeft", 0, "Exemplo", new Font(AllFonts[fontid].getFontName(), Font.BOLD, 12), Color.blue) ;	
-		DF.getDrawPrimitives().DrawText(new Point(200, 120), "TopLeft", 0, "Exemplo", new Font(AllFonts[fontid].getFontName(), Font.BOLD, 16), Color.blue) ;	
-		DF.getDrawPrimitives().DrawText(new Point(200, 160), "TopLeft", 0, "Exemplo", new Font(AllFonts[fontid].getFontName(), Font.BOLD, 20), Color.blue) ;	
-		DF.getDrawPrimitives().DrawText(new Point(200, 200), "TopLeft", 0, String.valueOf(562) + ": " + AllFonts[fontid].getFontName(), new Font(AllFonts[562].getFontName(), Font.BOLD, 20), Color.blue) ;	
-	}
-	
-	public void DrawAllFonts(DrawPrimitives DP)
-	{		
-		Font fonts[] = GraphicsEnvironment.getLocalGraphicsEnvironment().getAllFonts();
-		int numrows = 60 ;
-		int sx = 100, sy = 14 ;
-		DP.DrawRect(new Point(0, 0), "TopLeft", new Size(500, 500), 1, Color.white, Color.black, true) ;
-		for (int i = 0 ; i <= fonts.length / numrows - 1 ; i += 1)
-		{
-			for (int j = 0 ; j <= numrows - 1 ; j += 1)
-			{
-				int id = i * numrows + j ;
-				if (id < fonts.length)
-				{
-					DP.DrawText(new Point(5 + i * sx, 5 + j * sy), "TopLeft", 0, "Estilo", new Font(fonts[id].getFontName(), Font.BOLD, 13), Color.blue) ;
-				}
-			}
-		}
-	}	
-*/
-
-	/*
-	public static Image SetPixelColor(Image File, Point Pos, Color color)
-	{
-		BufferedImage BufferedFile = toBufferedImage(File) ;
-		BufferedFile.setRGB(Pos.x, Pos.y, color.getRGB()) ;
-		return BufferedFile ;
-	}
-	
-	public static boolean PixelisTransparent(Image image, int[] PixelPos)
-	{
-		BufferedImage bufferedimage = toBufferedImage(image) ;
-		int pixel = bufferedimage.getRGB(PixelPos[0], PixelPos[1]) ;
-		if( (pixel>>24) == 0x00 )
-		{
-		    return true ;
-		}
-		return false ;
-	}
-	
-	public static Image ChangeImageColor(Image image, double[] area, Color newColor, Color OriginalColor)
-	{
-		int l = (int)(image.getWidth(null)), h = (int)(image.getHeight(null)) ;
-		BufferedImage BufferedFile = toBufferedImage(image) ;
-		for (int i = (int)(area[0]*l) ; i <= (int)(area[2]*l) - 1 ; i += 1)
-		{
-			for (int j = (int)(area[1]*h) ; j <= (int)(area[3]*h) - 1 ; j += 1)
-			{
-				Color PreviousColor = GetPixelColor(BufferedFile, new Point(i, j)) ;
-				if (PreviousColor.getRed() == OriginalColor.getRed() & PreviousColor.getGreen() == OriginalColor.getGreen() & PreviousColor.getBlue() == OriginalColor.getBlue())
-				{	
-					BufferedFile.setRGB(i, j, newColor.getRGB()) ;
-				}	
-			}
-		}
-		
-		Image A = BufferedFile ;
-		return A ;
-	}
-	
-	public static Image ChangeImageColor(Image image, Color newColor)
-	{
-		int l = (int)(image.getWidth(null)), h = (int)(image.getHeight(null)) ;
-		BufferedImage BufferedFile = toBufferedImage(image) ;
-		for (int i = 0 ; i <= l - 1 ; i += 1)
-		{
-			for (int j = 0 ; j <= h - 1 ; j += 1)
-			{
-				if (!PixelisTransparent(image, new int[] {i, j}))
-				{
-					BufferedFile.setRGB(i, j, newColor.getRGB()) ;
-				}	
-			}
-		}
-		
-		Image A = BufferedFile ;
-		return A ;
-	}
-	
-	
-	
-	
-
-	*/
-	
-	
-//	public static int IndexOf(int[] Array, int Value)
-//	{
-//		if (Array != null)
-//		{
-//			for (int i = 0 ; i <= Array.length - 1 ; i += 1)
-//			{
-//				if (Value == Array[i])
-//				{
-//					return i ;
-//				}
-//			}
-//		}
-//		return -1 ;
-//	}
-//
-//	public static int IndexOf(String[] Vector, String Value)
-//	{
-//		if (Vector != null)
-//		{
-//			for (int i = 0 ; i <= Vector.length - 1 ; ++i)
-//			{
-//				if (Vector[i].equals(Value))
-//				{
-//					return i ;
-//				}
-//			}
-//		}
-//		return -1 ;
-//	}
-	
-	/*	
-	public static boolean FindFile(String FileName)
-	{
-		BufferedReader br = null ;
-		try 
-        {
-            br = new BufferedReader(new FileReader(FileName)) ;
-        } 
-        catch (FileNotFoundException e) 
-        {
-            return false ;
-        }
-        finally
-        {
-            if (br != null)
-            {
-                try
-                {
-                    br.close() ;
-                }
-                catch (IOException e)
-                {
-                    e.printStackTrace() ;
-                }
-            }
-        }
-		return true ;
-	}
-		*/
-	
-	// public static void writeJson(JSONObject content, String fileName)
-    // {
-		
-    //     try (FileWriter file = new FileWriter(fileName + ".json"))
-    //     {
-    //         file.write(content.toJSONString()); 
-    //         file.flush(); 
-    //     }
-    //     catch (IOException e)
-    //     {
-    //         System.out.println("erro ao salvar o json");
-    //     }
-        
-    // }
-	
-	// public static JSONObject readJsonObject(String filePath)
-    // {
-    //     JSONParser parser = new JSONParser();
-
-    //     try
-    //     {
-    //         Object object = parser.parse(new FileReader(filePath, StandardCharsets.UTF_8));
-            
-    //         //convert Object to JSONObject
-    //         JSONObject jsonObject = (JSONObject)object;
-            
-    //         //Reading the String
-    //         //String name = (String) jsonObject.get("Name");
-    //         //Long level = (Long) jsonObject.get("Level");
-            
-    //         //Reading the array
-    //        // JSONArray countries = (JSONArray)jsonObject.get("Countries");
-            
-    //         return jsonObject ;
-    //     }
-    //     catch (FileNotFoundException fe)
-    //     {
-    //         System.out.println("arquivo do save não encontrado") ;
-    //     }
-    //     catch (Exception e)
-    //     {
-    //         System.out.println("erro ao tentar carregar o save: " + e.getMessage()) ;
-    //     }
-        
-    //     return null ;
-    // }
-	
-	// public static JSONArray readJsonArray(String filePath)
-    // {
-    //     JSONParser parser = new JSONParser();
-    //     try
-    //     {
-    //         Object object = parser.parse(new FileReader(filePath, StandardCharsets.UTF_8)) ;            
-    //         JSONArray jsonObject = (JSONArray)object;
-            
-    //         return jsonObject ;
-    //     }
-    //     catch(FileNotFoundException fe)
-    //     {
-    //         fe.printStackTrace();
-    //     }
-    //     catch(Exception e)
-    //     {
-    //         e.printStackTrace();
-    //     }
-        
-    //     return null ;
-    // }
 }
