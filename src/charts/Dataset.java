@@ -1,5 +1,6 @@
 package charts;
 
+import java.awt.Point;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -21,7 +22,17 @@ public class Dataset
 	}
 	
 	public void addPoint(int x, int y) { addPoint((double) x, (double) y) ;}
-	
+	public void addPoints(List<Point> points)
+	{
+		if (points == null) { return ;}
+		if (points.isEmpty()) { return ;}
+
+		for (Point p : points)
+		{
+			addPoint(p.getX(), p.getY()) ;
+		}
+	}
+
 	public void addPointUpToSize(int x, int y, int maxSize)
 	{
 		if (xData.isEmpty() | yData.isEmpty()) { return ;}
@@ -59,6 +70,12 @@ public class Dataset
 		}
 	}
 
+    public int size() { return this.yData.size() ;}
 	public List<Double> getX() { return xData ;}
 	public List<Double> getY() { return yData ;}
+
+	@Override
+	public String toString() {
+		return "Dataset [xData=" + xData + ", yData=" + yData + ", size()=" + size() + "]";
+	}
 }

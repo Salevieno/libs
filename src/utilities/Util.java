@@ -288,7 +288,7 @@ public abstract class Util
 	public static Point offsetForAlignment(Align alignment, Dimension size)
 	{
 		if (size == null) { System.out.println("Warn: offsetForAlignment called with null size!") ; return new Point() ;}
-		
+
 		return switch (alignment)
 		{
 			case topLeft -> new Point(0, 0) ;
@@ -307,7 +307,7 @@ public abstract class Util
 	{
 		if (size == null) { System.out.println("Warn: getPosAt with null size!") ; return new Point() ;}
 		
-		Point offset =offsetForAlignment(alignment, size) ;
+		Point offset = offsetForAlignment(alignment, size) ;
 
 		return translate(pos, offset.x, offset.y) ;
 	}
@@ -467,7 +467,7 @@ public abstract class Util
 	{
 		Point topLeft = getTopLeft(pos, alignment, size) ;
 		Point offset = offsetForAlignment(newAlignment, size) ;
-		return translate(topLeft, offset.x, -offset.y) ;
+		return translate(topLeft, -offset.x, -offset.y) ;
 	}
 	
 	public static double calcOffset(int n, double width, double size, double spacing)

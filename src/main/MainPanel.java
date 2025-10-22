@@ -28,6 +28,7 @@ public class MainPanel extends JPanel
 	public void run()
 	{
 		DP.drawCircle(new Point(this.getWidth() / 2, this.getHeight() / 2), 15, Color.red, Color.red) ;
+		TestCharts.display() ;
 	}
 
 	public void switchTheme()
@@ -43,5 +44,7 @@ public class MainPanel extends JPanel
 		DP.setGraphics((Graphics2D) g) ;
 		run() ;
 	}
+
+	public static DrawPrimitives getDP() { return DP ;}
 
 }

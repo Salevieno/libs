@@ -10,7 +10,13 @@ import java.awt.GradientPaint;
 import java.awt.Graphics2D;
 import java.awt.Image;
 import java.awt.Point;
+import java.awt.Shape;
+import java.awt.font.FontRenderContext;
+import java.awt.font.TextLayout;
 import java.awt.geom.AffineTransform;
+import java.awt.geom.Arc2D;
+import java.awt.geom.Area;
+import java.awt.geom.Line2D;
 import java.util.List;
 
 import utilities.Util;
@@ -22,6 +28,7 @@ public class DrawPrimitives
 	public static double stdAngle ;
 	public static int stdStroke ;
 	public static Font stdFont ;
+	private static final String version = "1.0.0" ;
 
 	static
 	{
@@ -30,6 +37,8 @@ public class DrawPrimitives
 		stdFont = new Font("Comics", Font.BOLD, 13) ;
 	}
 	
+	public String getVersion() { return version ;}
+
 	public void setGraphics(Graphics2D graph2D)
 	{
 		this.graphs = graph2D ;
@@ -41,20 +50,26 @@ public class DrawPrimitives
 	
 	public int textLength(String text, Font font)
 	{
-		if (graphs == null) { return 0 ;}
-		
 		FontMetrics metrics = graphs.getFontMetrics(font) ;
 		return metrics.stringWidth(text) ;
 	}
 	
-	public static int textHeight(int fontSize)
+	public int textAscent(Font font)
 	{
-		return (int)(0.8 * fontSize) ;
+		FontMetrics metrics = graphs.getFontMetrics(font);
+    	return metrics.getAscent() ;
 	}
-	
-	public static int textHeight(Font font)
+
+	public int textAscentAndDescent(Font font)
 	{
-		return textHeight(font.getSize()) ;
+		FontMetrics metrics = graphs.getFontMetrics(font);
+    	return metrics.getAscent() + metrics.getDescent() ;
+	}
+
+	public int textHeight(Font font)
+	{
+		FontMetrics metrics = graphs.getFontMetrics(font);
+    	return metrics.getHeight() ;
 	}
 	
 	public void drawText(Point pos, Align align, double angle, String text, Font font, Color color)
@@ -68,7 +83,7 @@ public class DrawPrimitives
 
 		graphs.setColor(color) ;
 		graphs.setFont(font) ;
-		graphs.drawString(text, pos.x + offset.x, pos.y + offset.y + size.height) ;
+		graphs.drawString(text, pos.x + offset.x, pos.y + offset.y + textAscent(font)) ;
         
 		graphs.setTransform(backup) ;
 	}
@@ -76,7 +91,33 @@ public class DrawPrimitives
 	{
 		drawText(pos, align, stdAngle, text, stdFont, color) ;
 	}
-	
+	public void drawBufferedText(Point pos, Align align, double angle, String text, Font font, Color color, Color outlineColor, float outlineWidth)
+	{
+		// Calcula tamanho e offset
+		Dimension size = new Dimension(textLength(text, font), textAscent(font));
+		Point offset = Util.offsetForAlignment(align, size);
+		AffineTransform backup = graphs.getTransform();
+
+		// Aplica rotação
+		graphs.transform(AffineTransform.getRotateInstance(-angle * Math.PI / 180, pos.x, pos.y));
+
+		// Converte o texto em Shape
+		FontRenderContext frc = graphs.getFontRenderContext();
+		TextLayout layout = new TextLayout(text, font, frc);
+		Shape outline = layout.getOutline(AffineTransform.getTranslateInstance(pos.x + offset.x, pos.y + offset.y + size.height));
+
+		// Desenha o contorno (buffer)
+		graphs.setStroke(new BasicStroke(outlineWidth));
+		graphs.setColor(outlineColor);
+		graphs.draw(outline);
+
+		// Preenche o texto
+		graphs.setColor(color);
+		graphs.fill(outline);
+
+		// Restaura transformações
+		graphs.setTransform(backup);
+	}
 	public void drawLine(Point p1, Point p2, int stroke, Color color)
 	{
 		graphs.setColor(color) ;
@@ -106,7 +147,47 @@ public class DrawPrimitives
 		}
 		graphs.setStroke(new BasicStroke(stdStroke)) ;
 	}
-	
+	public void drawAnnularSector(Point center, double innerRadius, double outerRadius, double startAngle, double arcAngle, int stroke, Color fillColor, Color borderColor)
+	{
+		Arc2D outerArc = new Arc2D.Double(center.x - outerRadius, center.y - outerRadius, 2 * outerRadius, 2 * outerRadius, startAngle, arcAngle, Arc2D.PIE);
+		Arc2D innerArc = new Arc2D.Double(center.x - innerRadius, center.y - innerRadius, 2 * innerRadius, 2 * innerRadius, startAngle, arcAngle, Arc2D.PIE);
+		Arc2D.Double outerArcBorder = new Arc2D.Double(center.x - outerRadius, center.y - outerRadius, 2 * outerRadius, 2 * outerRadius, startAngle, arcAngle, Arc2D.OPEN) ;
+		Arc2D.Double innerArcBorder = new Arc2D.Double(center.x - innerRadius, center.y - innerRadius, 2 * innerRadius, 2 * innerRadius, startAngle, arcAngle, Arc2D.OPEN) ;
+		Area annularSector = new Area(outerArc);
+		annularSector.subtract(new Area(innerArc));		
+
+		graphs.setStroke(new BasicStroke(stroke));
+		// Preenche o setor anular
+		if (fillColor != null)
+		{
+			graphs.setColor(fillColor);
+			graphs.fill(annularSector);
+		}
+
+		// Desenha a borda externa
+		if (borderColor != null)
+		{
+			graphs.setColor(borderColor);
+			graphs.draw(outerArcBorder);
+		}
+
+		// Desenha a borda interna
+		graphs.draw(innerArcBorder);
+
+		// Desenha as linhas dos ângulos
+		double radStart = Math.toRadians(startAngle);
+		double radEnd = Math.toRadians(startAngle + arcAngle);
+		graphs.draw(new Line2D.Double(
+			center.x + innerRadius * Math.cos(radStart), center.y - innerRadius * Math.sin(radStart),
+			center.x + outerRadius * Math.cos(radStart), center.y - outerRadius * Math.sin(radStart)
+		));
+		graphs.draw(new Line2D.Double(
+			center.x + innerRadius * Math.cos(radEnd), center.y - innerRadius * Math.sin(radEnd),
+			center.x + outerRadius * Math.cos(radEnd), center.y - outerRadius * Math.sin(radEnd)
+		));
+
+		graphs.setStroke(new BasicStroke(stdStroke));
+	}
 	public void drawPolyLine(int[] x, int[] y, int stroke, Color color)
 	{
 		graphs.setColor(color) ;
@@ -126,12 +207,13 @@ public class DrawPrimitives
 	{
 		drawPolyLine(x, y, stdStroke, color) ;
 	}
-	
-	public void drawRect(Point pos, Align align, Dimension size, int stroke, Color color, Color contourColor)
+
+	public void drawRect(Point pos, Align align, Dimension size, int stroke, Color color, Color contourColor, double alpha)
 	{
 		// Rectangle by default starts at the left top
 		Point offset = Util.offsetForAlignment(align, size) ;
 		graphs.setStroke(new BasicStroke(stroke)) ;
+		graphs.setComposite(AlphaComposite.SrcOver.derive((float) alpha)) ;
 		if (color != null)
 		{
 			graphs.setColor(color) ;
@@ -142,14 +224,19 @@ public class DrawPrimitives
 			graphs.setColor(contourColor) ;
 			graphs.drawRect(pos.x + offset.x, pos.y + offset.y, size.width, size.height) ;
 		}
+		graphs.setComposite(AlphaComposite.SrcOver.derive((float) 1.0)) ;
 		graphs.setStroke(new BasicStroke(stdStroke)) ;
+	}
+	public void drawRect(Point pos, Align align, Dimension size, int stroke, Color color, Color contourColor)
+	{
+		drawRect(pos, align, size, stdStroke, color, contourColor, 1.0) ;
 	}
 	public void drawRect(Point pos, Align align, Dimension size, Color color, Color contourColor)
 	{
 		drawRect(pos, align, size, stdStroke, color, contourColor) ;
 	}
 
-	public void drawGradRoundRect(Point pos, Align align, Dimension size, int stroke, int arcW, int arcH, Color botColor, Color topColor, boolean contour)
+	public void drawGradRoundRect(Point pos, Align align, Dimension size, int stroke, int arcW, int arcH, Color botColor, Color topColor, Color contourColor, boolean contour)
 	{
 		// Round rectangle by default starts at the left top
 		Point offset = Util.offsetForAlignment(align, size) ;
@@ -163,31 +250,54 @@ public class DrawPrimitives
 		}
 		if (contour)
 		{
-			graphs.setColor(Color.black) ;
+			graphs.setColor(contourColor) ;
 			graphs.drawRoundRect(corner[0], corner[1], size.width, size.height, arcW, arcH) ;
 		}
 		graphs.setStroke(new BasicStroke(stdStroke)) ;
 	}
+	public void drawGradRoundRect(Point pos, Align align, Dimension size, int stroke, Color botColor, Color topColor, Color contourColor, boolean contour)
+	{
+		drawGradRoundRect(pos, align, size, stroke, 10, 10, botColor, topColor, contourColor, contour) ;
+	}
 	public void drawGradRoundRect(Point pos, Align align, Dimension size, int stroke, Color botColor, Color topColor, boolean contour)
 	{
-		drawGradRoundRect(pos, align, size, stroke, 10, 10, botColor, topColor, contour) ;
+		drawGradRoundRect(pos, align, size, stroke, 10, 10, botColor, topColor, Color.black, contour) ;
 	}
 	public void drawGradRoundRect(Point pos, Align align, Dimension size, Color botColor, Color topColor, boolean contour)
 	{
 		drawGradRoundRect(pos, align, size, stdStroke, botColor, topColor, contour) ;
 	}
 	
-	public void drawRoundRect(Point pos, Align align, Dimension size, int stroke, Color fillColor, boolean contour, int arcWidth, int arcHeight)
+	public void drawRoundRect(Point pos, Align align, Dimension size, int stroke, Color fillColor, Color contourColor, boolean contour, int arcWidth, int arcHeight)
 	{
-		drawGradRoundRect(pos, align, size, stroke, arcWidth, arcHeight, fillColor, fillColor, contour) ;
+		// Round rectangle by default starts at the left top
+		Point offset = Util.offsetForAlignment(align, size) ;
+		int[] corner = new int[] {pos.x + offset.x, pos.y + offset.y} ;
+		graphs.setStroke(new BasicStroke(stroke)) ;
+		if (fillColor != null)
+		{
+		    GradientPaint gradient = new GradientPaint(corner[0], corner[1], fillColor, corner[0], corner[1] + size.height, fillColor) ;
+		    graphs.setPaint(gradient) ;
+			graphs.fillRoundRect(corner[0], corner[1], size.width, size.height, arcWidth, arcHeight) ;
+		}
+		if (contour)
+		{
+			graphs.setColor(contourColor) ;
+			graphs.drawRoundRect(corner[0], corner[1], size.width, size.height, arcWidth, arcHeight) ;
+		}
+		graphs.setStroke(new BasicStroke(stdStroke)) ;
+	}
+	public void drawRoundRect(Point pos, Align align, Dimension size, int stroke, Color fillColor, Color contourColor, boolean contour)
+	{
+		drawRoundRect(pos, align, size, stroke, fillColor, contourColor, contour, 10, 10) ;
 	}
 	public void drawRoundRect(Point pos, Align align, Dimension size, int stroke, Color fillColor, boolean contour)
 	{
-		drawRoundRect(pos, align, size, stroke, fillColor, contour, 10, 10) ;
+		drawRoundRect(pos, align, size, stroke, fillColor, Color.black, contour, 10, 10) ;
 	}
 	public void drawRoundRect(Point pos, Align align, Dimension size, Color fillColor, boolean contour)
 	{
-		drawRoundRect(pos, align, size, stdStroke, fillColor, contour, 10, 10) ;
+		drawRoundRect(pos, align, size, stdStroke, fillColor, Color.black, contour, 10, 10) ;
 	}
 	
 	public void drawCircle(Point center, int diameter, int stroke, Color color, Color contourColor)
@@ -214,12 +324,19 @@ public class DrawPrimitives
 		drawCircle(center, diameter, stdStroke, color, null) ;
 	}
 	
-	public void drawPolygon(int[] x, int[] y, int stroke, Color color)
+	public void drawPolygon(int[] x, int[] y, Point rotationPoint, double angle, int stroke, Color color)
 	{
 		graphs.setColor(color) ;
 		graphs.setStroke(new BasicStroke(stroke)) ;
+		AffineTransform backup = graphs.getTransform() ;
+		graphs.transform(AffineTransform.getRotateInstance(-angle * Math.PI / 180, rotationPoint.x, rotationPoint.y)) ;
 		graphs.fillPolygon(x, y, x.length) ;
+		graphs.setTransform(backup) ;
 		graphs.setStroke(new BasicStroke(stdStroke)) ;
+	}
+	public void drawPolygon(int[] x, int[] y, int stroke, Color color)
+	{
+		drawPolygon(x, y, new Point(), 0, stroke, color) ;
 	}
 	public void drawPolygon(int[] x, int[] y, Color color)
 	{
@@ -230,9 +347,13 @@ public class DrawPrimitives
 		drawPolygon(x.stream().mapToInt(Integer::intValue).toArray(), y.stream().mapToInt(Integer::intValue).toArray(), stdStroke, color) ;
 	}
 
-	public void drawImage(Image image, Point pos, Align align)
+	public void drawImage(Image image, Point pos, Align align)	
 	{
 		drawImage(image, pos, 0, Scale.unit, false, false, align, 1) ;
+	}
+	public void drawImage(Image image, Point pos, Align align, double alpha)
+	{
+		drawImage(image, pos, 0, Scale.unit, false, false, align, alpha) ;
 	}
 	public void drawImage(Image image, Point pos, Scale scale, Align align)
 	{
@@ -241,6 +362,10 @@ public class DrawPrimitives
 	public void drawImage(Image image, Point pos, double angle, Scale scale, Align align)
 	{
 		drawImage(image, pos, angle, scale, false, false, align, 1) ;
+	}
+	public void drawImage(Image image, Point pos, double angle, Scale scale, Align align, double alpha)
+	{
+		drawImage(image, pos, angle, scale, false, false, align, alpha) ;
 	}
 	public void drawImage(Image image, Point pos, double angle, Scale scale, boolean flipH, boolean flipV, Align align, double alpha)
 	{       
@@ -259,4 +384,37 @@ public class DrawPrimitives
         graphs.setTransform(backup) ;
 	}
 
+	public void drawSubImage(Image image, int screenWidth, Point pos, Align align)
+	{
+		drawSubImage(image, screenWidth, pos, 0, Scale.unit, false, false, align, 1) ;
+	}
+	public void drawSubImage(Image image, int screenWidth, Point pos, Scale scale, Align align)
+	{
+		drawSubImage(image, screenWidth, pos, 0, scale, false, false, align, 1) ;
+	}
+	public void drawSubImage(Image image, int screenWidth, Point pos, double angle, Scale scale, Align align)
+	{
+		drawSubImage(image, screenWidth, pos, angle, scale, false, false, align, 1) ;
+	}
+	public void drawSubImage(Image image, int screenWidth, Point pos, double angle, Scale scale, boolean flipH, boolean flipV, Align align, double alpha)
+	{       
+		if (image == null) { System.out.println("Tentando desenhar imagem nula na pos " + pos) ; return ; }
+		
+		Dimension size = new Dimension((int)(scale.x * image.getWidth(null)), (int)(scale.y * image.getHeight(null))) ;
+		size = new Dimension ((!flipH ? 1 : -1) * size.width, (!flipV ? 1 : -1) * size.height) ;
+		Point offset = Util.offsetForAlignment(align, size) ;
+		AffineTransform backup = graphs.getTransform() ;
+		graphs.transform(AffineTransform.getRotateInstance(-angle * Math.PI / 180, pos.x, pos.y)) ;
+		graphs.setComposite(AlphaComposite.SrcOver.derive((float) alpha)) ;
+		
+		int visibleWidth = Math.min(size.width, screenWidth - (pos.x + offset.x));
+		if (0 < visibleWidth)
+		{
+			graphs.drawImage(image, pos.x + offset.x, pos.y + offset.y, pos.x + offset.x + visibleWidth, pos.y + offset.y + size.height,
+							0, 0, visibleWidth, size.height, null);
+		}
+		
+		graphs.setComposite(AlphaComposite.SrcOver.derive((float) 1.0)) ;
+        graphs.setTransform(backup) ;
+	}
 }
