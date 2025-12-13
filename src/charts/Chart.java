@@ -4,6 +4,8 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Point;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -11,7 +13,7 @@ import java.util.List;
 
 import graphics.Align;
 import graphics.DrawPrimitives;
-import utilities.Util;
+import graphics.UtilAlignment;
 
 public class Chart
 {
@@ -25,6 +27,8 @@ public class Chart
     private boolean dynamicY;
 	private int qtdStepsX ;
 	private int qtdStepsY ;
+    private double minX;
+    private double minY;
     private double maxX;
     private double maxY;
 	private boolean displayXAxisValues ;
@@ -63,6 +67,8 @@ public class Chart
         this.data = data;
         this.dataSetColor = dataSetColor;
         this.dataSetContourColor = dataSetContourColor;
+        this.minX = 0.0;
+        this.minY = 0.0;
         this.maxX = 1.0;
         this.maxY = 1.0;
 		this.displayXAxisValues = true ;
@@ -125,6 +131,8 @@ public class Chart
 		
 		if (newDataset.getY().isEmpty()) { return ;}
 
+		minX = Collections.min(newDataset.getX()) ;
+		minY = Collections.min(newDataset.getY()) ;
 		maxX = Collections.max(newDataset.getX()) ;
 		maxY = Collections.max(newDataset.getY()) ;
 	}
@@ -175,7 +183,7 @@ public class Chart
 	{
 		List<Integer> xPos = new ArrayList<>() ;
 		List<Integer> yPos = new ArrayList<>() ;
-		Point chartBottomLeft = Util.getPosAt(pos, align, Align.bottomLeft, new Dimension(size, size)) ;
+		Point chartBottomLeft = UtilAlignment.getPosAt(pos, align, Align.bottomLeft, new Dimension(size, size)) ;
 		for (int i = 0; i <= dataset.size() - 1; i += 1)
 		{
 			if (2 <= dataset.getY().size())
@@ -189,17 +197,15 @@ public class Chart
 			}
 			yPos.add((chartBottomLeft.y - (int) (size * dataset.getY().get(i) / maxY))) ;
 		}
-		// System.out.println(xPos + " " + yPos);
 		DP.drawPolyLine(xPos, yPos, 2, color);
 	}
 
-	private List<Double> scaleData(List<Double> values, double max, double range)
+	private List<Double> scaleData(List<Double> values, double min, double max, double range)
 	{
 		List<Double> scaledValues = new ArrayList<>();
-		System.out.println(range + " " + max);
 		for (int i = 0; i <= values.size() - 1; i += 1)
 		{
-			scaledValues.add(values.get(i) * range / max);
+			scaledValues.add((values.get(i) - min) * range / (max - min));
 		}
 		return scaledValues;
 	}
@@ -227,7 +233,7 @@ public class Chart
 	private void displayRadarPoints(List<Double> xScaled, List<Double> yScaled, Color color, Color contourColor, DrawPrimitives DP)
 	{
 		int pointSize = size / 20 ;
-		Point chartCenter = Util.getPosAt(pos, align, Align.center, new Dimension(size, size)) ;
+		Point chartCenter = UtilAlignment.getPosAt(pos, align, Align.center, new Dimension(size, size)) ;
 
 		for (int i = 0; i <= xScaled.size() - 1; i += 1)
 		{
@@ -239,9 +245,9 @@ public class Chart
 
 	public void displayDataset(Dataset dataset, Color color, Color contourColor, DrawPrimitives DP)
 	{
-		Point chartBottomLeft = Util.getPosAt(pos, align, Align.bottomLeft, new Dimension(size, size)) ;
-        List<Integer> xScaled = translateData(scaleData(dataset.getX(), maxX, size), chartBottomLeft.x, false) ;
-		List<Integer> yScaled = translateData(scaleData(dataset.getY(), maxY, size), chartBottomLeft.y, true) ;
+		Point chartBottomLeft = UtilAlignment.getPosAt(pos, align, Align.bottomLeft, new Dimension(size, size)) ;
+        List<Integer> xScaled = translateData(scaleData(dataset.getX(), minX, maxX, size), chartBottomLeft.x, false) ;
+		List<Integer> yScaled = translateData(scaleData(dataset.getY(), minY, maxY, size), chartBottomLeft.y, true) ;
         switch (type)
 		{
             case point:
@@ -253,7 +259,7 @@ public class Chart
                 return;
 
 			case radar:
-				displayRadarPoints(scaleData(dataset.getX(), maxX, 2*Math.PI - 2*Math.PI/dataset.size()), scaleData(dataset.getY(), maxY, size / 2.0), color, contourColor, DP);
+				displayRadarPoints(scaleData(dataset.getX(), minX, maxX, 2*Math.PI - 2*Math.PI/dataset.size()), scaleData(dataset.getY(), minY, maxY, size / 2.0), color, contourColor, DP);
 				return ;
         }
     }
@@ -261,34 +267,34 @@ public class Chart
 	public void displayRectangularGrid(Point chartPos, Align align, Point finalPos, int qtdStepsX, int qtdStepsY, Color gridColor, DrawPrimitives DP)
 	{
 		int stroke = 1;
-		Point chartOrigin = Util.getPosAt(pos, align, Align.bottomLeft, new Dimension(size, size)) ;
+		Point chartOrigin = UtilAlignment.getPosAt(pos, align, Align.bottomLeft, new Dimension(size, size)) ;
 		Dimension gridSize = new Dimension(finalPos.x - chartPos.x, chartPos.y - finalPos.y);
 
 		// horizontal lines
-		for (int i = 0; i <= qtdStepsY - 1; i += 1)
+		for (int i = 0; i <= qtdStepsY; i += 1)
 		{
 			Color color = gridColor ;
-			if ((i + 1) % 5 == 0)
+			if (i % 5 == 0)
 			{
 				color = new Color(gridColor.getRed(), gridColor.getGreen(), gridColor.getBlue(), 255) ;
-				displayYAxisData(chartOrigin, (i + 1) * maxY / ( qtdStepsY - 1), align, DP);
+				displayYAxisData(chartOrigin, (minY + i * (maxY - minY) / qtdStepsY), align, DP);
 			}
-			Point hPoint1 = new Point(chartOrigin.x, chartOrigin.y - (i + 1) * gridSize.height / qtdStepsY);
-			Point hPoint2 = new Point(chartOrigin.x + gridSize.width, chartOrigin.y - (i + 1) * gridSize.height / qtdStepsY);
+			Point hPoint1 = new Point(chartOrigin.x, chartOrigin.y - i * gridSize.height / qtdStepsY);
+			Point hPoint2 = new Point(chartOrigin.x + gridSize.width, chartOrigin.y - i * gridSize.height / qtdStepsY);
 			DP.drawLine(hPoint1, hPoint2, stroke, color);
 		}
 
 		// vertical lines
-		for (int i = 0; i <= qtdStepsX - 1; i += 1)
+		for (int i = 0; i <= qtdStepsX; i += 1)
 		{
 			Color color = gridColor ;
-			if ((i + 1) % 5 == 0)
+			if (i % 5 == 0)
 			{
 				color = new Color(gridColor.getRed(), gridColor.getGreen(), gridColor.getBlue(), 255) ;
-				displayXAxisData(chartOrigin, (i + 1) * maxX / (qtdStepsX - 1), align, DP);
+				displayXAxisData(chartOrigin, (minX + i * (maxX - minX) / qtdStepsX), align, DP);
 			}
-			Point vPoint1 = new Point(chartOrigin.x + (i + 1) * gridSize.width / qtdStepsX, chartOrigin.y);
-			Point vPoint2 = new Point(chartOrigin.x + (i + 1) * gridSize.width / qtdStepsX, chartOrigin.y - gridSize.height);
+			Point vPoint1 = new Point(chartOrigin.x + i * gridSize.width / qtdStepsX, chartOrigin.y);
+			Point vPoint2 = new Point(chartOrigin.x + i * gridSize.width / qtdStepsX, chartOrigin.y - gridSize.height);
 			DP.drawLine(vPoint1, vPoint2, stroke, color);
 		}
 	}
@@ -297,7 +303,7 @@ public class Chart
 	{
 		int stroke = 1;
 		int radiusStep = size / qtdStepsY ;
-		Point chartCenter = Util.getPosAt(pos, align, Align.center, new Dimension(size, size)) ;
+		Point chartCenter = UtilAlignment.getPosAt(pos, align, Align.center, new Dimension(size, size)) ;
 		for (int i = 0; i <= qtdStepsY - 1; i += 1)
 		{
 			Color color = gridColor ;
@@ -324,7 +330,7 @@ public class Chart
 	private void displayBackground(Align align, ChartType type, DrawPrimitives DP)
 	{
 		int padding = 50 ;
-		Point chartCenter = Util.getPosAt(pos, align, Align.center, new Dimension(size, size)) ;
+		Point chartCenter = UtilAlignment.getPosAt(pos, align, Align.center, new Dimension(size, size)) ;
 
 		if (type == ChartType.radar)
 		{
@@ -340,7 +346,7 @@ public class Chart
 	{
 		int paddingX = 10 ;
 		int paddingY = 10 ;
-		Point chartCenter = Util.getPosAt(pos, align, Align.center, new Dimension(size, size)) ;
+		Point chartCenter = UtilAlignment.getPosAt(pos, align, Align.center, new Dimension(size, size)) ;
 		Point textCenter = new Point (chartCenter.x + 2, (int) (chartCenter.y - size / 2 - 18)) ;
 		Color color = new Color(bgColor.getRed(), bgColor.getGreen(), bgColor.getBlue(), 200) ;
 		DP.drawRoundRect(textCenter, Align.center, new Dimension(size + paddingX, textFont.getSize() + paddingY), color, false) ;
@@ -349,33 +355,33 @@ public class Chart
 
 	private void displayRadialYAxisData(Point chartOrigin, double value, Align align, DrawPrimitives DP)
 	{
-		Point valuePos = Util.translate(chartOrigin, -2, (int) (-value * (size / 2.0) / maxY)) ;
-		DP.drawText(valuePos, Align.centerRight, 0, String.valueOf(Util.round(value, 0)), textFont, Color.black);
+		Point valuePos = translate(chartOrigin, -2, (int) (-value * (size / 2.0) / maxY)) ;
+		DP.drawText(valuePos, Align.centerRight, 0, String.valueOf(round(value, 0)), textFont, Color.black);
 	}
 
 	private void displayYAxisData(Point chartOrigin, double value, Align align, DrawPrimitives DP)
 	{
-		Point valuePos = Util.translate(chartOrigin, -2, (int) (-value * size / maxY)) ;
-		DP.drawText(valuePos, Align.centerRight, 0, String.valueOf(Util.round(value, 0)), textFont, Color.black);
+		Point valuePos = translate(chartOrigin, -2, (int) (-(value - minY) * size / (maxY - minY))) ;
+		DP.drawText(valuePos, Align.centerRight, 0, String.valueOf(round(value, 0)), textFont, Color.black);
 	}
 
 	private void displayXAxisData(Point chartOrigin, double value, Align align, DrawPrimitives DP)
 	{
-		Point valuePos = Util.translate(chartOrigin, (int) (value * size / maxX), 2) ;
-		DP.drawText(valuePos, Align.topCenter, 0, String.valueOf(Util.round(value, 0)), textFont, Color.black);
+		Point valuePos = translate(chartOrigin, (int) ((value - minX) * size / (maxX - minX)), 2) ;
+		DP.drawText(valuePos, Align.topCenter, 0, String.valueOf(round(value, 0)), textFont, Color.black);
 	}
 
 	private void displayAxis(Align align, DrawPrimitives DP)
 	{
 		int stroke = 1 + size / 100 ;
 		int arrowSize = 4 + 2 * stroke;
-		Point chartOrigin = Util.getPosAt(pos, align, Align.bottomLeft, new Dimension(size, size)) ;
+		Point chartOrigin = UtilAlignment.getPosAt(pos, align, Align.bottomLeft, new Dimension(size, size)) ;
 		Point xArrowPos = new Point (chartOrigin.x + size, chartOrigin.y) ;
 		Point yArrowPos = new Point (chartOrigin.x, chartOrigin.y - size) ;
 
 		if (type == ChartType.radar)
 		{
-			Point chartCenter = Util.getPosAt(pos, align, Align.center, new Dimension(size, size)) ;
+			Point chartCenter = UtilAlignment.getPosAt(pos, align, Align.center, new Dimension(size, size)) ;
 			yArrowPos = new Point (chartCenter.x, chartCenter.y - size / 2) ;
 			DP.drawLine(chartCenter, yArrowPos, stroke, axisColor);
 			drawArrow(yArrowPos, arrowSize, 90, false, 0.4 * arrowSize, axisColor, DP);
@@ -394,10 +400,22 @@ public class Chart
 		double tipAngle = Math.PI * 50 / 180.0 ;
 		double h = size * Math.cos(tipAngle / 2.0) ;
 		double b = size * Math.sin(tipAngle / 2.0) ;
-		Point p1 = Util.translate(baseCenter, 0, (int)-b) ;
-		Point p2 = Util.translate(baseCenter, (int)h, 0) ;
-		Point p3 = Util.translate(baseCenter, 0, (int)b) ;
+		Point p1 = translate(baseCenter, 0, (int)-b) ;
+		Point p2 = translate(baseCenter, (int)h, 0) ;
+		Point p3 = translate(baseCenter, 0, (int)b) ;
 		DP.drawPolygon(new int[] { p1.x, p2.x, p3.x }, new int[] { p1.y, p2.y, p3.y }, baseCenter, angle, 1, color);
+	}
+
+	private static Point translate(Point originalPoint, int dx, int dy)
+	{
+		Point newPoint = new Point(originalPoint);
+		newPoint.translate(dx, dy);
+		return newPoint ;
+	}
+
+	private static double round(double num, int decimals)
+	{
+		return BigDecimal.valueOf(num).setScale(decimals, RoundingMode.HALF_EVEN).doubleValue() ;
 	}
 	
 	public void display(DrawPrimitives DP)
@@ -425,6 +443,8 @@ public class Chart
     public Color getGridColor() { return this.gridColor ;}
     public Color getAxisColor() { return this.axisColor ;}
     public ChartType getType() { return this.type ;}
+	public double getMinX() { return this.minX ;}
+	public double getMinY() { return this.minY ;}
     public double getMaxX() { return this.maxX ;}
     public double getMaxY() { return this.maxY ;}
 	public int getQtdStepsX() { return this.qtdStepsX ;}
@@ -445,6 +465,8 @@ public class Chart
     public void setGridColor(Color gridColor) { this.gridColor = gridColor ;}
     public void setAxisColor(Color axisColor) { this.axisColor = axisColor ;}
     public void setDynamicY(boolean dynamicY) { this.dynamicY = dynamicY ;}
+	public void setMinX(double minX) { this.minX = minX ;}
+	public void setMinY(double minY) { this.minY = minY ;}
     public void setMaxX(double maxX) { this.maxX = maxX ;}
     public void setMaxY(double maxY) { this.maxY = maxY ;}
 	public void setDisplayXAxisValues(boolean displayXAxisValues) { this.displayXAxisValues = displayXAxisValues ;}

@@ -6,6 +6,7 @@ import java.awt.Graphics2D;
 import java.awt.Image;
 import java.awt.MouseInfo;
 import java.awt.Point;
+import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.io.BufferedReader;
 import java.io.File;
@@ -31,8 +32,6 @@ import javax.swing.JPanel;
 import org.json.simple.JSONArray;
 import org.json.simple.JSONObject;
 import org.json.simple.parser.JSONParser;
-
-import graphics.Align;
 
 public abstract class Util
 {
@@ -285,33 +284,6 @@ public abstract class Util
 		return new Point(nRows, nCols) ;
 	}
 	
-	public static Point offsetForAlignment(Align alignment, Dimension size)
-	{
-		if (size == null) { System.out.println("Warn: offsetForAlignment called with null size!") ; return new Point() ;}
-
-		return switch (alignment)
-		{
-			case topLeft -> new Point(0, 0) ;
-			case topCenter -> new Point(-size.width / 2, 0) ;
-			case topRight -> new Point(-size.width, 0) ;
-			case centerLeft -> new Point(0, -size.height / 2) ;
-			case center -> new Point(-size.width / 2, -size.height / 2) ;
-			case centerRight -> new Point(-size.width, -size.height / 2) ;
-			case bottomLeft -> new Point(0, -size.height) ;
-			case bottomCenter -> new Point(-size.width / 2, -size.height) ;
-			case bottomRight -> new Point(-size.width, -size.height) ;
-		};
-	}
-
-	public static Point getTopLeft(Point pos, Align alignment, Dimension size)
-	{
-		if (size == null) { System.out.println("Warn: getPosAt with null size!") ; return new Point() ;}
-		
-		Point offset = offsetForAlignment(alignment, size) ;
-
-		return translate(pos, offset.x, offset.y) ;
-	}
-	
 	public static int[] arrayWithValuesGreaterThan(int[] OriginalArray, int MinValue)
 	{
 		int NewArrayLength = 0 ;
@@ -335,11 +307,16 @@ public abstract class Util
 		return NewArray ;
 	}
 
+	public static Point2D.Double translateDouble(Point2D.Double originalPoint, int dx, int dy)
+	{
+		return new Point2D.Double(originalPoint.x + dx, originalPoint.y + dy) ;
+	}
+
 	public static Point translate(Point originalPoint, int dx, int dy)
 	{
 		Point newPoint = new Point(originalPoint);
 		return new Point(newPoint.x + dx, newPoint.y + dy) ;
-	}	
+	}
 	public static Point translate(Point pos, Point delta){ return translate(new Point(pos), delta.x, delta.y) ;}
 	public static Point translate(Point pos, Dimension delta){ return translate(new Point(pos), delta.width, delta.height) ;}
 		
@@ -425,6 +402,11 @@ public abstract class Util
 		return false ;
 	}
 	
+	public static Point2D.Double randomPosDouble(Point2D.Double minCoord, Dimension range, Dimension step)
+	{
+		return new Point2D.Double((int)((range.width*Math.random() + minCoord.x)/step.width)*step.width, (int)((range.height*Math.random() + minCoord.y)/step.height)*step.height) ;
+	}
+	
 	public static Point randomPos(Point minCoord, Dimension range, Dimension step)
 	{
 		return new Point((int)((range.width*Math.random() + minCoord.x)/step.width)*step.width, (int)((range.height*Math.random() + minCoord.y)/step.height)*step.height) ;
@@ -461,13 +443,6 @@ public abstract class Util
 			return 0 < vector[1] ? Math.atan(vector[1] / vector[0]) : 2 * Math.PI - Math.atan(vector[1] / vector[0]) ;
 		}
 		return 0 < vector[1] ? Math.PI - Math.atan(vector[1] / vector[0]) : Math.PI + Math.atan(vector[1] / vector[0]) ;
-	}
-		
-	public static Point getPosAt(Point pos, Align alignment, Align newAlignment, Dimension size)
-	{
-		Point topLeft = getTopLeft(pos, alignment, size) ;
-		Point offset = offsetForAlignment(newAlignment, size) ;
-		return translate(topLeft, -offset.x, -offset.y) ;
 	}
 	
 	public static double calcOffset(int n, double width, double size, double spacing)

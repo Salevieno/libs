@@ -19,8 +19,6 @@ import java.awt.geom.Area;
 import java.awt.geom.Line2D;
 import java.util.List;
 
-import utilities.Util;
-
 public class DrawPrimitives
 {
 	private Graphics2D graphs ;
@@ -76,7 +74,7 @@ public class DrawPrimitives
 	{
 		// by default starts at the left bottom
 		Dimension size = new Dimension(textLength(text, font), textHeight(font)) ;
-		Point offset = Util.offsetForAlignment(align, size) ;
+		Point offset = AlignmentCalc.offsetForAlignment(align, size) ;
 		AffineTransform backup = graphs.getTransform() ;		
 		
 		graphs.transform(AffineTransform.getRotateInstance(-angle * Math.PI / 180, pos.x, pos.y)) ;
@@ -95,7 +93,7 @@ public class DrawPrimitives
 	{
 		// Calcula tamanho e offset
 		Dimension size = new Dimension(textLength(text, font), textAscent(font));
-		Point offset = Util.offsetForAlignment(align, size);
+		Point offset = AlignmentCalc.offsetForAlignment(align, size);
 		AffineTransform backup = graphs.getTransform();
 
 		// Aplica rotação
@@ -211,7 +209,7 @@ public class DrawPrimitives
 	public void drawRect(Point pos, Align align, Dimension size, int stroke, Color color, Color contourColor, double alpha)
 	{
 		// Rectangle by default starts at the left top
-		Point offset = Util.offsetForAlignment(align, size) ;
+		Point offset = AlignmentCalc.offsetForAlignment(align, size) ;
 		graphs.setStroke(new BasicStroke(stroke)) ;
 		graphs.setComposite(AlphaComposite.SrcOver.derive((float) alpha)) ;
 		if (color != null)
@@ -239,7 +237,7 @@ public class DrawPrimitives
 	public void drawGradRoundRect(Point pos, Align align, Dimension size, int stroke, int arcW, int arcH, Color botColor, Color topColor, Color contourColor, boolean contour)
 	{
 		// Round rectangle by default starts at the left top
-		Point offset = Util.offsetForAlignment(align, size) ;
+		Point offset = AlignmentCalc.offsetForAlignment(align, size) ;
 		int[] corner = new int[] {pos.x + offset.x, pos.y + offset.y} ;
 		graphs.setStroke(new BasicStroke(stroke)) ;
 		if (topColor != null & botColor != null)
@@ -271,7 +269,7 @@ public class DrawPrimitives
 	public void drawRoundRect(Point pos, Align align, Dimension size, int stroke, Color fillColor, Color contourColor, boolean contour, int arcWidth, int arcHeight)
 	{
 		// Round rectangle by default starts at the left top
-		Point offset = Util.offsetForAlignment(align, size) ;
+		Point offset = AlignmentCalc.offsetForAlignment(align, size) ;
 		int[] corner = new int[] {pos.x + offset.x, pos.y + offset.y} ;
 		graphs.setStroke(new BasicStroke(stroke)) ;
 		if (fillColor != null)
@@ -373,7 +371,7 @@ public class DrawPrimitives
 		
 		Dimension size = new Dimension((int)(scale.x * image.getWidth(null)), (int)(scale.y * image.getHeight(null))) ;
 		size = new Dimension ((!flipH ? 1 : -1) * size.width, (!flipV ? 1 : -1) * size.height) ;
-		Point offset = Util.offsetForAlignment(align, size) ;
+		Point offset = AlignmentCalc.offsetForAlignment(align, size) ;
 		AffineTransform backup = graphs.getTransform() ;
 		graphs.transform(AffineTransform.getRotateInstance(-angle * Math.PI / 180, pos.x, pos.y)) ;
 		graphs.setComposite(AlphaComposite.SrcOver.derive((float) alpha)) ;
@@ -402,7 +400,7 @@ public class DrawPrimitives
 		
 		Dimension size = new Dimension((int)(scale.x * image.getWidth(null)), (int)(scale.y * image.getHeight(null))) ;
 		size = new Dimension ((!flipH ? 1 : -1) * size.width, (!flipV ? 1 : -1) * size.height) ;
-		Point offset = Util.offsetForAlignment(align, size) ;
+		Point offset = AlignmentCalc.offsetForAlignment(align, size) ;
 		AffineTransform backup = graphs.getTransform() ;
 		graphs.transform(AffineTransform.getRotateInstance(-angle * Math.PI / 180, pos.x, pos.y)) ;
 		graphs.setComposite(AlphaComposite.SrcOver.derive((float) alpha)) ;

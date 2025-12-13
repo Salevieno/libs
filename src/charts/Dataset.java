@@ -35,9 +35,7 @@ public class Dataset
 
 	public void addPointUpToSize(int x, int y, int maxSize)
 	{
-		if (xData.isEmpty() | yData.isEmpty()) { return ;}
-
-		if (maxSize <= xData.size())
+		if (!xData.isEmpty() && maxSize <= xData.size())
 		{
 			xData.remove(0) ;
 			yData.remove(0) ;
@@ -73,6 +71,16 @@ public class Dataset
     public int size() { return this.yData.size() ;}
 	public List<Double> getX() { return xData ;}
 	public List<Double> getY() { return yData ;}
+	public void setX(List<Double> xData) 
+	{ 
+		this.xData.clear();
+		this.xData.addAll(xData) ;
+	}
+	public void setY(List<Double> yData) 
+	{ 
+		this.yData.clear();
+		this.yData.addAll(yData) ;
+	}
 
 	@Override
 	public String toString() {
