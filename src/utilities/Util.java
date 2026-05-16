@@ -2,6 +2,8 @@ package utilities;
 
 import java.awt.Color;
 import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.Image;
 import java.awt.MouseInfo;
@@ -35,6 +37,10 @@ import org.json.simple.parser.JSONParser;
 
 public abstract class Util
 {
+	private static final String version = "1.1.0" ;
+
+	public String getVersion() { return version ;}
+
 	public static Point getMousePos(JPanel panel)
  	{
  		Point panelLocation = new Point(panel.getLocationOnScreen().x, panel.getLocationOnScreen().y) ;
@@ -253,7 +259,22 @@ public abstract class Util
 		
 		return new Dimension(image.getWidth(null), image.getHeight(null));
 	}
-	
+
+    public static Dimension calcTextSize(String text, Font font)
+    {
+        BufferedImage img = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g2d = img.createGraphics();
+
+        FontMetrics metrics = g2d.getFontMetrics(font);
+
+        int width = metrics.stringWidth(text);
+        int height = metrics.getHeight();
+
+        g2d.dispose();
+
+        return new Dimension(width, height) ;
+    }
+
 	public static Color getPixelColor(BufferedImage Bufferedimage, Point point)
 	{
 		int pixel = Bufferedimage.getRGB(point.x, point.y) ; 

@@ -26,7 +26,7 @@ public class DrawPrimitives
 	public static double stdAngle ;
 	public static int stdStroke ;
 	public static Font stdFont ;
-	private static final String version = "1.0.0" ;
+	private static final String version = "1.1.0" ;
 
 	static
 	{
@@ -36,12 +36,7 @@ public class DrawPrimitives
 	}
 	
 	public String getVersion() { return version ;}
-
-	public void setGraphics(Graphics2D graph2D)
-	{
-		this.graphs = graph2D ;
-	}
-
+	public void setGraphics(Graphics2D graph2D) { this.graphs = graph2D ;}
 	public void setStdAngle(double newAngle) { stdAngle = newAngle ;}
 	public void setStdFont(Font newFont) { stdFont = newFont ;}
 	public void setStdStroke(int newStroke) { stdStroke = newStroke ;}
@@ -70,7 +65,8 @@ public class DrawPrimitives
     	return metrics.getHeight() ;
 	}
 	
-	public void drawText(Point pos, Align align, double angle, String text, Font font, Color color)
+	
+	public void drawText(Point pos, Align align, double angle, String text, Font font, Color color, double alpha)
 	{
 		// by default starts at the left bottom
 		Dimension size = new Dimension(textLength(text, font), textHeight(font)) ;
@@ -79,17 +75,24 @@ public class DrawPrimitives
 		
 		graphs.transform(AffineTransform.getRotateInstance(-angle * Math.PI / 180, pos.x, pos.y)) ;
 
+		graphs.setComposite(AlphaComposite.SrcOver.derive((float) alpha)) ;
 		graphs.setColor(color) ;
 		graphs.setFont(font) ;
 		graphs.drawString(text, pos.x + offset.x, pos.y + offset.y + textAscent(font)) ;
         
 		graphs.setTransform(backup) ;
 	}
+	public void drawText(Point pos, Align align, double angle, String text, Font font, Color color)
+	{
+		drawText(pos, align, angle, text, font, color, 1.0) ;
+	}
 	public void drawText(Point pos, Align align, String text, Color color)
 	{
 		drawText(pos, align, stdAngle, text, stdFont, color) ;
 	}
-	public void drawBufferedText(Point pos, Align align, double angle, String text, Font font, Color color, Color outlineColor, float outlineWidth)
+	
+	
+	public void drawBufferedText(Point pos, Align align, double angle, String text, Font font, Color color, Color outlineColor, float outlineWidth, double alpha)
 	{
 		// Calcula tamanho e offset
 		Dimension size = new Dimension(textLength(text, font), textAscent(font));
@@ -98,6 +101,9 @@ public class DrawPrimitives
 
 		// Aplica rotação
 		graphs.transform(AffineTransform.getRotateInstance(-angle * Math.PI / 180, pos.x, pos.y));
+
+		// Aplica transparência
+		graphs.setComposite(AlphaComposite.SrcOver.derive((float) alpha)) ;
 
 		// Converte o texto em Shape
 		FontRenderContext frc = graphs.getFontRenderContext();
@@ -115,6 +121,10 @@ public class DrawPrimitives
 
 		// Restaura transformações
 		graphs.setTransform(backup);
+	}
+	public void drawBufferedText(Point pos, Align align, double angle, String text, Font font, Color color, Color outlineColor, float outlineWidth)
+	{
+		drawBufferedText(pos, align, angle, text, font, color, outlineColor, outlineWidth, 1.0) ;
 	}
 	public void drawLine(Point p1, Point p2, int stroke, Color color)
 	{

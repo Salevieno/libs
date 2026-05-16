@@ -29,6 +29,7 @@ public class MainPanel extends JPanel
 	{
 		DP.drawCircle(new Point(this.getWidth() / 2, this.getHeight() / 2), 15, Color.red, Color.red) ;
 		TestCharts.display() ;
+		// TestANN.run() ;
 	}
 
 	public void switchTheme()
