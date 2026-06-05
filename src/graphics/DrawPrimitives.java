@@ -23,23 +23,24 @@ public class DrawPrimitives
 {
 	private Graphics2D graphs ;
 	
-	public static double stdAngle ;
-	public static int stdStroke ;
-	public static Font stdFont ;
-	private static final String version = "1.1.0" ;
+	public static double stdAngle = 0.0 ;
+	public static double stdAlpha = 1.0;
+	public static int stdStroke = 1;
+	public static Font stdFont = new Font("Comics", Font.BOLD, 13) ;
+	private static final String version = "1.2.0" ;
 
-	static
-	{
-		stdAngle = 0 ;
-		stdStroke = 1;
-		stdFont = new Font("Comics", Font.BOLD, 13) ;
-	}
-	
 	public String getVersion() { return version ;}
+	public FontMetrics getFontMetrics(Font font) { return graphs.getFontMetrics(font) ;}
+	public double getStdAngle() { return stdAngle ;}
+	public double getStdAlpha() { return stdAlpha ;}
 	public void setGraphics(Graphics2D graph2D) { this.graphs = graph2D ;}
 	public void setStdAngle(double newAngle) { stdAngle = newAngle ;}
+	public void setStdAlpha(double newAlpha) { stdAlpha = newAlpha ;}
 	public void setStdFont(Font newFont) { stdFont = newFont ;}
 	public void setStdStroke(int newStroke) { stdStroke = newStroke ;}
+	
+	public void incStdAngle(double amount) { stdAngle += amount ;}
+	public void incStdAlpha(double amount) { stdAlpha += amount ;}
 	
 	public int textLength(String text, Font font)
 	{
@@ -82,9 +83,17 @@ public class DrawPrimitives
         
 		graphs.setTransform(backup) ;
 	}
+	public void drawText(Point pos, Align align, String text, Font font, Color color, double alpha)
+	{
+		drawText(pos, align, stdAngle, text, font, color, alpha) ;
+	}
 	public void drawText(Point pos, Align align, double angle, String text, Font font, Color color)
 	{
 		drawText(pos, align, angle, text, font, color, 1.0) ;
+	}
+	public void drawText(Point pos, Align align, String text, Font font, Color color)
+	{
+		drawText(pos, align, stdAngle, text, font, color, 1.0) ;
 	}
 	public void drawText(Point pos, Align align, String text, Color color)
 	{
@@ -122,9 +131,17 @@ public class DrawPrimitives
 		// Restaura transformações
 		graphs.setTransform(backup);
 	}
+	public void drawBufferedText(Point pos, Align align, String text, Font font, Color color, Color outlineColor, float outlineWidth, double alpha)
+	{
+		drawBufferedText(pos, align, stdAngle, text, font, color, outlineColor, outlineWidth, alpha) ;
+	}
 	public void drawBufferedText(Point pos, Align align, double angle, String text, Font font, Color color, Color outlineColor, float outlineWidth)
 	{
 		drawBufferedText(pos, align, angle, text, font, color, outlineColor, outlineWidth, 1.0) ;
+	}
+	public void drawBufferedText(Point pos, Align align, String text, Font font, Color color, Color outlineColor, float outlineWidth)
+	{
+		drawBufferedText(pos, align, stdAngle, text, font, color, outlineColor, outlineWidth, 1.0) ;
 	}
 	public void drawLine(Point p1, Point p2, int stroke, Color color)
 	{
@@ -357,23 +374,35 @@ public class DrawPrimitives
 
 	public void drawImage(Image image, Point pos, Align align)	
 	{
-		drawImage(image, pos, 0, Scale.unit, false, false, align, 1) ;
+		drawImage(image, pos, stdAngle, Scale.unit, false, false, align, 1) ;
+	}
+	public void drawImage(Image image, Point pos, Align align, double angle, double alpha)	
+	{
+		drawImage(image, pos, angle, Scale.unit, false, false, align, alpha) ;
 	}
 	public void drawImage(Image image, Point pos, Align align, double alpha)
 	{
-		drawImage(image, pos, 0, Scale.unit, false, false, align, alpha) ;
+		drawImage(image, pos, stdAngle, Scale.unit, false, false, align, alpha) ;
 	}
 	public void drawImage(Image image, Point pos, Scale scale, Align align)
 	{
-		drawImage(image, pos, 0, scale, false, false, align, 1) ;
+		drawImage(image, pos, stdAngle, scale, false, false, align, 1) ;
 	}
 	public void drawImage(Image image, Point pos, double angle, Scale scale, Align align)
 	{
 		drawImage(image, pos, angle, scale, false, false, align, 1) ;
 	}
+	public void drawImage(Image image, Point pos, Scale scale, Align align, double alpha)
+	{
+		drawImage(image, pos, stdAngle, scale, false, false, align, alpha) ;
+	}
 	public void drawImage(Image image, Point pos, double angle, Scale scale, Align align, double alpha)
 	{
 		drawImage(image, pos, angle, scale, false, false, align, alpha) ;
+	}
+	public void drawImage(Image image, Point pos, Scale scale, boolean flipH, boolean flipV, Align align, double alpha)
+	{
+		drawImage(image, pos, stdAngle, scale, false, false, align, alpha) ;
 	}
 	public void drawImage(Image image, Point pos, double angle, Scale scale, boolean flipH, boolean flipV, Align align, double alpha)
 	{       
@@ -394,18 +423,22 @@ public class DrawPrimitives
 
 	public void drawSubImage(Image image, int screenWidth, Point pos, Align align)
 	{
-		drawSubImage(image, screenWidth, pos, 0, Scale.unit, false, false, align, 1) ;
+		drawSubImage(image, screenWidth, pos, stdAngle, Scale.unit, false, false, align, 1) ;
 	}
 	public void drawSubImage(Image image, int screenWidth, Point pos, Scale scale, Align align)
 	{
-		drawSubImage(image, screenWidth, pos, 0, scale, false, false, align, 1) ;
+		drawSubImage(image, screenWidth, pos, stdAngle, scale, false, false, align, 1) ;
 	}
 	public void drawSubImage(Image image, int screenWidth, Point pos, double angle, Scale scale, Align align)
 	{
 		drawSubImage(image, screenWidth, pos, angle, scale, false, false, align, 1) ;
 	}
+	public void drawSubImage(Image image, int screenWidth, Point pos, Scale scale, boolean flipH, boolean flipV, Align align, double alpha)
+	{
+		drawSubImage(image, screenWidth, pos, stdAngle, scale, flipH, flipV, align, 1) ;
+	}
 	public void drawSubImage(Image image, int screenWidth, Point pos, double angle, Scale scale, boolean flipH, boolean flipV, Align align, double alpha)
-	{       
+	{
 		if (image == null) { System.out.println("Tentando desenhar imagem nula na pos " + pos) ; return ; }
 		
 		Dimension size = new Dimension((int)(scale.x * image.getWidth(null)), (int)(scale.y * image.getHeight(null))) ;
