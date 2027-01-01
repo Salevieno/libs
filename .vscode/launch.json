@@ -6,6 +6,12 @@
       "name": "Launch Main",
       "request": "launch",
       "mainClass": "main.Main"
+    },
+    {
+      "type": "java",
+      "name": "Launch ANN demo",
+      "request": "launch",
+      "mainClass": "main.TestANN"
     }
   ]
 }

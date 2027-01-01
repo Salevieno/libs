@@ -15,7 +15,7 @@ public class HeaderPanel extends JPanel
 {
 	private static final long serialVersionUID = 1L;
 	
-	private static final String assetsPath = ".\\assets\\";
+	private static final String assetsPath = "assets/";
 	private static final ImageIcon imgSwitchTheme = new ImageIcon(assetsPath + "switchTheme.png");
 	
 	

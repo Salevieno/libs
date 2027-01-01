@@ -29,10 +29,14 @@ public abstract class TestANN
         ann = new trainedANN(weights, biases) ;
     }
 
+    public static void main(String[] args)
+    {
+        run() ;
+    }
+
     public static void run()
     {
         System.out.println("TestANN running...");
-        // System.out.println(ann);
         List<Double> input = Arrays.asList(1.0, 0.0) ;
         List<Double> output = ann.use(input) ;
         System.out.println("Input: " + input) ;
