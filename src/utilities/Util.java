@@ -37,9 +37,9 @@ import org.json.simple.parser.JSONParser;
 
 public abstract class Util
 {
-	private static final String version = "1.1.0" ;
+	private static final String version = "1.1.1" ;
 
-	public String getVersion() { return version ;}
+	public static String getVersion() { return version ;}
 
 	public static Point getMousePos(JPanel panel)
  	{

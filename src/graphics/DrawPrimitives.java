@@ -27,7 +27,7 @@ public class DrawPrimitives
 	public static double stdAlpha = 1.0;
 	public static int stdStroke = 1;
 	public static Font stdFont = new Font("Comics", Font.BOLD, 13) ;
-	private static final String version = "1.2.0" ;
+	private static final String version = "1.2.1" ;
 
 	public String getVersion() { return version ;}
 	public FontMetrics getFontMetrics(Font font) { return graphs.getFontMetrics(font) ;}
@@ -435,7 +435,7 @@ public class DrawPrimitives
 	}
 	public void drawSubImage(Image image, int screenWidth, Point pos, Scale scale, boolean flipH, boolean flipV, Align align, double alpha)
 	{
-		drawSubImage(image, screenWidth, pos, stdAngle, scale, flipH, flipV, align, 1) ;
+		drawSubImage(image, screenWidth, pos, stdAngle, scale, flipH, flipV, align, alpha) ;
 	}
 	public void drawSubImage(Image image, int screenWidth, Point pos, double angle, Scale scale, boolean flipH, boolean flipV, Align align, double alpha)
 	{
